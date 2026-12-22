@@ -2,7 +2,7 @@
   "use strict";
 
   const palettes = {
-    fur: ["#f3c995", "#f7e9d7", "#d9c7b9", "#a9a7b3", "#9d725d", "#625964", "#e4b7c1", "#b9d1c5"],
+    fur: ["#f3c995", "#f7e9d7", "#d9c7b9", "#a9a7b3", "#9d725d", "#625964", "#e4b7c1", "#b9d1c5", "#fff8ed", "#35333d", "#c7774d", "#e6a1a8", "#c8b1df", "#a6cfe0", "#a9d8b2", "#f4d57d"],
     ears: ["#d9989d", "#d5a77f", "#b792ab", "#a6c3b4", "#e8c1be", "#8d7584"],
     markings: ["#d88d66", "#f8f2e7", "#a87560", "#776c7d", "#e4a4b1", "#c5a77f"],
     hair: ["#77545a", "#ba7e69", "#e9c88f", "#594e69", "#c795b2", "#a5bdab", "#efe8df"],
@@ -17,7 +17,7 @@
     background: ["#e3e7d6", "#f2ddd6", "#e1dded", "#d6e8e7", "#f1e4c9", "#dcdfe6"]
   };
   Object.assign(palettes, {
-    earDetail: palettes.accessory, otherEye: palettes.eyes, brows: palettes.hair,
+    earDetail: palettes.accessory, otherEar: palettes.ears, otherEye: palettes.eyes, brows: palettes.hair,
     cheeks: palettes.mouth, facewear: palettes.accessory, horns: palettes.hat,
     aura: palettes.accessory, held: palettes.accessory, tail: palettes.markings,
     companion: palettes.accessory
@@ -25,6 +25,7 @@
   const categories = [
     { id: "fur", label: "Fur", icon: "◡", options: ["Classic", "Fluffy", "Round", "Tufted"], adjustable: false },
     { id: "ears", label: "Ears", icon: "⋀", options: ["Pointed", "Round", "Folded", "Tufted", "Tall", "Wide", "Floppy", "Short", "Curved", "Long tufts", "Soft tips"], adjustable: true },
+    { id: "otherEar", label: "Other ear", icon: "◜", options: ["Matching", "Pointed", "Round", "Folded", "Tufted", "Tall", "Wide", "Floppy", "Short", "Curved", "Long tufts", "Soft tips"], adjustable: false, noColor: true },
     { id: "earDetail", label: "Ear details", icon: "⋆", options: ["None", "Hoops", "Studs", "Tufts", "Dipped", "Stars", "Flowers", "Ribbons", "Stripes", "Dangly"], adjustable: true },
     { id: "markings", label: "Markings", icon: "⌁", options: ["None", "Blaze", "Tabby", "Patch", "Freckles", "Heart", "Mask", "Moon", "Star", "Tuxedo", "Tiger", "Spots", "Diamond"], adjustable: true },
     { id: "hair", label: "Hair", icon: "♧", options: ["None", "Sweep", "Fluff", "Fringe", "Curl", "Side tufts", "Center part", "Spiky", "Waves", "Tuft", "Bangs", "Pigtails"], adjustable: true },
@@ -35,12 +36,12 @@
     { id: "mouth", label: "Mouth", icon: "⌣", options: ["Smile", "Happy", "Tiny", "Surprised", "Cheeky", "Grin", "Fangs", "Pout", "Tongue", "Giggle", "Wavy", "Cat smile", "Big laugh", "Side smile", "Mlem", "Ooh"], adjustable: true },
     { id: "cheeks", label: "Expressions", icon: "✿", options: ["None", "Freckles", "Blush", "Tears", "Sparkles", "Hearts", "Sleepy", "Sweat", "Rosy", "Shy", "Fangs", "Bandage"], adjustable: true },
     { id: "outfit", label: "Neckwear", icon: "♢", options: ["None", "Scarf", "Bow", "Bandana", "Collar", "Ruffle", "Necktie", "Star collar", "Kerchief", "Hood", "Ribbon"], adjustable: true },
-    { id: "accessory", label: "Extras", icon: "✧", options: ["None", "Flower", "Star", "Bow", "Glasses", "Moon", "Heart clip", "Leaf", "Butterfly", "Cherry", "Sparkle clip", "Cloud", "Planet", "Lightning", "Mushroom", "Daisy", "Clover", "Pumpkin"], adjustable: true },
+    { id: "accessory", label: "Extras", icon: "✧", options: ["None", "Flower", "Star", "Bow", "Glasses", "Moon", "Heart clip", "Leaf", "Butterfly", "Cherry", "Sparkle clip", "Cloud", "Planet", "Lightning", "Mushroom", "Daisy", "Clover", "Pumpkin", "Headband", "Bow headband", "Earmuffs"], adjustable: true },
     { id: "facewear", label: "Facewear", icon: "◎", options: ["None", "Round glasses", "Square glasses", "Star glasses", "Heart glasses", "Sunglasses", "Monocle", "Bandage", "Mask", "Visor", "Eye patch", "Tiny glasses"], adjustable: true },
     { id: "horns", label: "Horns", icon: "♈", options: ["None", "Little horns", "Curly horns", "Antlers", "Unicorn", "Nubs", "Twisty", "Crystal", "Leaves"], adjustable: true },
     { id: "hat", label: "Hats", icon: "♤", options: ["None", "Beanie", "Crown", "Witch hat", "Party hat", "Beret", "Flower crown", "Earmuffs", "Pumpkin", "Top hat", "Frog hat", "Halo", "Cap"], adjustable: true },
     { id: "paws", label: "Paws", icon: "♧", options: ["None", "Wave", "Two paws", "Right paw", "Peek", "High five"], adjustable: true },
-    { id: "held", label: "Held items", icon: "♧", options: ["None", "Heart", "Flower", "Star wand", "Cookie", "Balloon", "Fish", "Leaf", "Cup", "Present"], adjustable: true },
+    { id: "held", label: "Held items", icon: "♧", options: ["None", "Heart", "Flower", "Star wand", "Cookie", "Balloon", "Fish", "Leaf", "Cup", "Present", "Boba", "Ice cream", "Lollipop", "Paintbrush", "Plush bunny"], adjustable: true },
     { id: "wings", label: "Wings", icon: "♡", options: ["None", "Feather", "Round", "Bat", "Butterfly", "Leaf", "Fairy", "Dragon", "Tiny", "Cloud"], adjustable: true },
     { id: "tail", label: "Tail", icon: "∿", options: ["None", "Curly", "Straight", "Fluffy", "Striped", "Heart tip", "Ribbon"], adjustable: true },
     { id: "aura", label: "Effects", icon: "✶", options: ["None", "Sparkles", "Hearts", "Bubbles", "Stars", "Music", "Leaves", "Moonlight", "Confetti", "Flowers"], adjustable: true },
@@ -88,6 +89,13 @@
       upgraded[id] = part;
     }
     return validateState(upgraded);
+  }
+
+  function migratePreviousState(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input) || Object.hasOwn(input, "otherEar")) {
+      throw new Error("Invalid previous character data");
+    }
+    return validateState({ ...input, otherEar: defaultState().otherEar });
   }
 
   function randomize(state, includeTransforms, random = Math.random) {
@@ -334,7 +342,10 @@
       `<path d="M261 117 Q265 94 280 94 Q295 94 299 117Z" fill="${accessory}" stroke="${ink}" stroke-width="3"/><path d="M273 117 L272 134 Q280 138 288 134 L287 117Z" fill="#fff3dc" stroke="${ink}" stroke-width="3"/><g fill="#fff"><circle cx="272" cy="107" r="4"/><circle cx="287" cy="105" r="4"/></g>`,
       `<g fill="${accessory}" stroke="${ink}" stroke-width="2"><circle cx="280" cy="101" r="7"/><circle cx="294" cy="109" r="7"/><circle cx="294" cy="124" r="7"/><circle cx="280" cy="132" r="7"/><circle cx="266" cy="124" r="7"/><circle cx="266" cy="109" r="7"/><circle cx="280" cy="116" r="7" fill="#f3d37e"/></g>`,
       `<g fill="${accessory}" stroke="${ink}" stroke-width="2"><path d="M280 117 C259 99 252 118 272 120 C253 128 269 142 280 123 C291 142 307 128 288 120 C308 118 301 99 280 117Z"/><path d="M280 120l3 19" fill="none"/></g>`,
-      `<g fill="${accessory}" stroke="${ink}" stroke-width="3"><ellipse cx="280" cy="120" rx="22" ry="16"/><path d="M280 104q-2-10 5-12" fill="none"/><path d="M268 107q-8 13 0 27 M292 107q8 13 0 27" fill="none"/></g>`
+      `<g fill="${accessory}" stroke="${ink}" stroke-width="3"><ellipse cx="280" cy="120" rx="22" ry="16"/><path d="M280 104q-2-10 5-12" fill="none"/><path d="M268 107q-8 13 0 27 M292 107q8 13 0 27" fill="none"/></g>`,
+      `<path d="M119 150 Q124 67 200 67 Q276 67 281 150" fill="none" stroke="${ink}" stroke-width="13" stroke-linecap="round"/><path d="M119 150 Q124 67 200 67 Q276 67 281 150" fill="none" stroke="${accessory}" stroke-width="8" stroke-linecap="round"/>`,
+      `<path d="M119 150 Q124 67 200 67 Q276 67 281 150" fill="none" stroke="${accessory}" stroke-width="10" stroke-linecap="round"/><path d="M195 72 Q173 47 164 58 L171 82 Q184 86 197 77 Q210 86 223 82 L230 58 Q220 47 201 72Z" fill="${accessory}" stroke="${ink}" stroke-width="3"/><circle cx="199" cy="74" r="6" fill="#fff3dc" stroke="${ink}" stroke-width="2"/>`,
+      `<path d="M118 146 Q115 58 200 58 Q285 58 282 146" fill="none" stroke="${accessory}" stroke-width="9"/><rect x="99" y="128" width="31" height="43" rx="15" fill="${accessory}" stroke="${ink}" stroke-width="4"/><rect x="270" y="128" width="31" height="43" rx="15" fill="${accessory}" stroke="${ink}" stroke-width="4"/><path d="M109 138v23 M280 138v23" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`
     );
     hats.push(
       `<path d="M151 109 L198 30 L249 109Z" fill="${hat}" stroke="${ink}" stroke-width="4"/><path d="M154 100 Q200 91 246 100" fill="none" stroke="#fff" stroke-width="5"/><circle cx="198" cy="27" r="8" fill="#f3d37e"/>`,
@@ -362,7 +373,12 @@
       `<path d="M307 320 Q327 300 346 320 L358 307 L358 333 L346 320 Q327 341 307 320Z" fill="${held}" stroke="${ink}" stroke-width="3"/><circle cx="318" cy="317" r="3" fill="${ink}"/>`,
       `<path d="M309 333 Q306 301 348 305 Q352 337 309 333Z" fill="${held}" stroke="${ink}" stroke-width="3"/><path d="M314 329l26-18" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>`,
       `<path d="M311 309h38l-4 35h-30Z" fill="${held}" stroke="${ink}" stroke-width="3"/><path d="M349 316q16-2 12 10-2 6-14 5 M306 309h48" fill="none" stroke="${ink}" stroke-width="3"/>`,
-      `<rect x="310" y="310" width="40" height="37" rx="3" fill="${held}" stroke="${ink}" stroke-width="3"/><path d="M330 310v37 M310 322h40 M330 310q-18-20-20-4 0 7 20 4 M330 310q18-20 20-4 0 7-20 4" fill="none" stroke="#fff6e8" stroke-width="4"/>`
+      `<rect x="310" y="310" width="40" height="37" rx="3" fill="${held}" stroke="${ink}" stroke-width="3"/><path d="M330 310v37 M310 322h40 M330 310q-18-20-20-4 0 7 20 4 M330 310q18-20 20-4 0 7-20 4" fill="none" stroke="#fff6e8" stroke-width="4"/>`,
+      `<path d="M312 307h36l-4 40h-28Z" fill="${held}" stroke="${ink}" stroke-width="3"/><path d="M309 307h42 M332 304l7-21" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/><g fill="${ink}"><circle cx="322" cy="337" r="3"/><circle cx="332" cy="339" r="3"/><circle cx="339" cy="332" r="3"/><circle cx="323" cy="327" r="3"/></g>`,
+      `<path d="M315 324l15 33 15-33Z" fill="#e7bc7a" stroke="${ink}" stroke-width="3"/><path d="M321 336l12 9 M338 335l-12 9" stroke="${ink}" stroke-opacity=".5" stroke-width="2"/><path d="M310 324 Q310 313 318 312 Q316 301 329 298 Q342 301 342 312 Q352 313 350 324Z" fill="${held}" stroke="${ink}" stroke-width="3"/><circle cx="330" cy="297" r="4" fill="#d97883"/>`,
+      `<path d="M330 328v30" stroke="#cda77f" stroke-width="4"/><circle cx="330" cy="311" r="20" fill="${held}" stroke="${ink}" stroke-width="3"/><path d="M319 307 Q329 294 340 306 Q347 318 332 322 Q320 325 320 315 Q320 308 328 308 Q335 308 335 314" fill="none" stroke="#fff4e8" stroke-width="4" stroke-linecap="round"/>`,
+      `<path d="M314 352l25-38" stroke="${ink}" stroke-width="8" stroke-linecap="round"/><path d="M314 352l25-38" stroke="#c99d69" stroke-width="5" stroke-linecap="round"/><path d="M338 315 Q335 303 348 296 Q349 306 344 316Z" fill="${held}" stroke="${ink}" stroke-width="3"/>`,
+      `<path d="M315 315 Q308 293 316 290 Q324 288 326 307 M334 307 Q337 288 344 290 Q352 294 345 315" fill="${held}" stroke="${ink}" stroke-width="3"/><ellipse cx="330" cy="329" rx="21" ry="20" fill="${held}" stroke="${ink}" stroke-width="3"/><circle cx="323" cy="327" r="2.5" fill="${ink}"/><circle cx="337" cy="327" r="2.5" fill="${ink}"/><path d="M326 336q4 4 8 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`
     ];
     wings.push(
       mirror(`<path d="M108 285 Q71 227 38 242 Q23 258 49 278 Q19 287 38 306 Q60 319 102 316Z" fill="${wing}" stroke="${ink}" stroke-width="4"/><circle cx="54" cy="265" r="8" fill="#fff" opacity=".5"/><circle cx="56" cy="295" r="6" fill="#fff" opacity=".5"/>`),
@@ -412,6 +428,8 @@
       `<g fill="none" stroke="#fff" stroke-width="3" opacity=".45"><circle cx="42" cy="90" r="23"/><circle cx="349" cy="63" r="18"/><circle cx="364" cy="235" r="26"/><circle cx="40" cy="300" r="14"/></g>`,
       `<g fill="#fff" opacity=".22">${[0,1,2,3,4,5].map(y=>[0,1,2,3,4,5].filter(x=>(x+y)%2===0).map(x=>`<rect x="${x*70}" y="${y*70}" width="70" height="70"/>`).join("")).join("")}</g>`
     );
+    const earContent = s.otherEar.option === 0 ? ears[s.ears.option] :
+      `<svg x="0" y="0" width="200" height="400" viewBox="0 0 200 400">${ears[s.ears.option]}</svg><svg x="200" y="0" width="200" height="400" viewBox="200 0 200 400">${ears[s.otherEar.option - 1]}</svg>`;
     const eyeContent = s.otherEye.option === 0 ? eyes[s.eyes.option] :
       `<svg x="0" y="0" width="200" height="400" viewBox="0 0 200 400">${eyes[s.eyes.option]}</svg><svg x="200" y="0" width="200" height="400" viewBox="200 0 200 400">${eyes[s.otherEye.option - 1]}</svg>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
@@ -420,7 +438,7 @@
       ${wrap(s.wings, wings[s.wings.option], 200, 285)}
       ${wrap(s.tail, tails[s.tail.option], 300, 360)}
       <path d="M102 400 Q108 336 151 310 Q200 292 249 310 Q292 336 298 400Z" fill="${fur}" stroke="${ink}" stroke-width="4"/>
-      ${wrap(s.ears, ears[s.ears.option], 200, 110)}
+      ${wrap(s.ears, earContent, 200, 110)}
       <path d="${heads[s.fur.option]}" fill="${fur}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>
       ${wrap(s.earDetail, earDetails[s.earDetail.option], 200, 120)}
       ${wrap(s.markings, patterns[s.markings.option])}
@@ -443,7 +461,7 @@
     </svg>`;
   }
 
-  const api = { categories, palettes, transformDefaults, transformRanges, defaultState, validateState, migrateLegacyState, randomize, render };
+  const api = { categories, palettes, transformDefaults, transformRanges, defaultState, validateState, migrateLegacyState, migratePreviousState, randomize, render };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Avatar = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

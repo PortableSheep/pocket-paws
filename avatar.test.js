@@ -50,7 +50,9 @@ test("each cat feature changes the character when a different item is selected",
     const changed = Avatar.defaultState();
     changed[category.id].option = 1;
     if (category.id === "eyeRight") changed.eyeRight.color = Avatar.palettes.eyeRight[1];
-    assert.notEqual(Avatar.render(changed), Avatar.render(initial), `${category.id} should change the SVG`);
+    const baseline = structuredClone(initial);
+    if (category.id === "otherEar") baseline.ears.option = changed.ears.option = 1;
+    assert.notEqual(Avatar.render(changed), Avatar.render(baseline), `${category.id} should change the SVG`);
   }
 });
 
@@ -69,12 +71,40 @@ test("all selectable options render distinct, complete SVG content", () => {
       const state = Avatar.defaultState();
       state[category.id].option = option;
       if (category.id === "eyeRight") state.eyeRight.color = Avatar.palettes.eyeRight[1];
+      if (category.id === "otherEar") state.ears.option = 1;
       const svg = Avatar.render(state);
       assert.doesNotMatch(svg, /undefined|NaN/, `${category.id}: ${category.options[option]}`);
       variants.add(svg);
     }
     assert.equal(variants.size, category.options.length, `${category.id} has duplicate renderings`);
   }
+});
+
+test("other ear follows the selected ears or uses its own style", () => {
+  const state = Avatar.defaultState();
+  state.ears.option = 4;
+  const matching = Avatar.render(state);
+  assert.match(matching, /M91 159 Q70 114 83 36/);
+  state.otherEar.option = 3;
+  const different = Avatar.render(state);
+  assert.match(different, /viewBox="0 0 200 400"/);
+  assert.match(different, /viewBox="200 0 200 400"/);
+  assert.match(different, /M88 160 Q63 129 75 84/);
+  assert.notEqual(different, matching);
+});
+
+test("new fur colors and playful items validate, render, and preserve adjustments", () => {
+  const state = Avatar.defaultState();
+  state.fur.color = Avatar.palettes.fur.at(-1);
+  state.held.option = Avatar.categories.find((category) => category.id === "held").options.indexOf("Boba");
+  state.held.transform.x = 12;
+  state.accessory.option = Avatar.categories.find((category) => category.id === "accessory").options.indexOf("Headband");
+  const copy = Avatar.validateState(state);
+  const svg = Avatar.render(copy);
+  assert.ok(svg.includes(state.fur.color));
+  assert.match(svg, /M312 307h36l-4 40h-28Z/);
+  assert.match(svg, /translate\(12 0\)/);
+  assert.match(svg, /M119 150 Q124 67 200 67/);
 });
 
 test("independent cat layers combine and other eye can differ", () => {
@@ -106,4 +136,17 @@ test("older cat saves migrate without losing their choices or accepting invalid 
   const missing = { ...legacy };
   delete missing.ears;
   assert.throws(() => Avatar.migrateLegacyState(missing));
+});
+
+test("previous cat saves retain their choices and gain matching ears", () => {
+  const state = Avatar.defaultState();
+  state.ears.option = 5;
+  state.held.option = 9;
+  delete state.otherEar;
+  const migrated = Avatar.migratePreviousState(state);
+  assert.equal(migrated.ears.option, 5);
+  assert.equal(migrated.held.option, 9);
+  assert.equal(migrated.otherEar.option, 0);
+  assert.throws(() => Avatar.migratePreviousState({ ...state, held: undefined }));
+  assert.throws(() => Avatar.migratePreviousState(migrated));
 });

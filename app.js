@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const { categories, palettes, transformDefaults, transformRanges, defaultState, validateState, migrateLegacyState, randomize, render } = window.Avatar;
+  const { categories, palettes, transformDefaults, transformRanges, defaultState, validateState, migrateLegacyState, migratePreviousState, randomize, render } = window.Avatar;
   const storageKey = "pocket-paws-v1";
   const $ = (selector) => document.querySelector(selector);
   let noticeTimer;
@@ -28,8 +28,8 @@
         return;
       }
       const data = JSON.parse(raw);
-      if (!data || ![1, 2].includes(data.version) || !Array.isArray(data.saves)) throw new Error("Invalid saved data");
-      const readState = data.version === 1 ? migrateLegacyState : validateState;
+      if (!data || ![1, 2, 3].includes(data.version) || !Array.isArray(data.saves)) throw new Error("Invalid saved data");
+      const readState = data.version === 1 ? migrateLegacyState : data.version === 2 ? migratePreviousState : validateState;
       const draft = readState(data.draft);
       const ids = new Set();
       const entries = data.saves.map((entry) => {
@@ -55,7 +55,7 @@
       return false;
     }
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ version: 2, draft: state, saves: nextSaved }));
+      localStorage.setItem(storageKey, JSON.stringify({ version: 3, draft: state, saves: nextSaved }));
       return true;
     } catch (error) {
       notify("Could not save in this browser. Your current character can still be downloaded.", true);
@@ -112,7 +112,8 @@
       const preview = document.createElement("span");
       preview.className = "option-preview";
       preview.setAttribute("aria-hidden", "true");
-      const crop = { ears: "60 35 280 280", earDetail: "45 55 310 310", hair: "60 40 280 280", eyes: "90 130 220 220", otherEye: "90 130 220 220", eyeRight: "90 130 220 220", brows: "90 110 220 220", mouth: "120 180 160 160", cheeks: "90 150 220 220", accessory: "210 40 170 170", hat: "60 0 280 280", horns: "65 15 270 270", held: "260 265 130 130", companion: "285 30 110 110" }[selected];
+      const crop = selected === "accessory" && ["Headband", "Bow headband", "Earmuffs"].includes(name) ? "50 30 300 250" :
+        { ears: "60 35 280 280", otherEar: "60 35 280 280", earDetail: "45 55 310 310", hair: "60 40 280 280", eyes: "90 130 220 220", otherEye: "90 130 220 220", eyeRight: "90 130 220 220", brows: "90 110 220 220", mouth: "120 180 160 160", cheeks: "90 150 220 220", accessory: "210 40 170 170", hat: "60 0 280 280", horns: "65 15 270 270", held: "260 265 130 130", companion: "285 30 110 110" }[selected];
       preview.innerHTML = crop ? render(thumbnailState).replace('viewBox="0 0 400 400"', `viewBox="${crop}"`) : render(thumbnailState);
       const label = document.createElement("span");
       label.className = "option-name";
