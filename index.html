@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1fa">
+  <meta name="description" content="Make an original little cat character. No ads, no account.">
+  <title>Pocket Paws — cat creator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="avatar.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Pocket Paws home"><span class="brand-mark" aria-hidden="true">✿</span> pocket paws</a>
+    <span class="header-badge">A little cat creator <span aria-hidden="true">✦</span> No ads</span>
+  </header>
+
+  <main class="workspace">
+    <div class="studio-heading"><div><p class="overline">YOUR OWN LITTLE UNIVERSE</p><h1>Make a cat, <em>make a friend.</em></h1></div><p>Mix their look, save your favorites, and take them with you.</p></div>
+    <div class="studio">
+      <section class="preview-column" aria-labelledby="preview-title">
+        <div class="section-heading"><div><p class="overline">THE CANVAS</p><h2 id="preview-title">Your little cat <span aria-hidden="true">✦</span></h2></div><span class="live-pill"><span></span> LIVE PREVIEW</span></div>
+        <div class="preview-frame">
+          <div class="preview-art" id="preview" role="img" aria-label="Your customized cat character"></div>
+        </div>
+        <div class="preview-actions">
+          <button type="button" class="button button-light" id="save-open"><span aria-hidden="true">♡</span> Save cat</button>
+          <button type="button" class="button button-dark" id="download"><span aria-hidden="true">↓</span> Download PNG</button>
+        </div>
+        <button type="button" class="share-button" id="share" hidden>↗ Share your cat</button>
+        <p class="privacy-note">✦ Your cats stay in this browser. No account needed.</p>
+      </section>
+
+      <section class="editor-column" aria-labelledby="editor-title">
+        <div class="section-heading editor-heading"><div><p class="overline">MIX &amp; MATCH</p><h2 id="editor-title">Make them yours <span aria-hidden="true">✳</span></h2></div></div>
+        <div class="editor-card">
+          <div class="editor-top"><div><strong>Choose a little detail</strong><p>Scroll the categories, then try a style</p></div><span aria-hidden="true">✧</span></div>
+          <div class="category-scroll"><div class="categories" id="categories" role="group" aria-label="Cat features"></div></div>
+          <div class="selection-heading"><div><p class="overline">CHOOSE A STYLE</p><h3 id="category-title"></h3></div><span id="option-count" class="option-count"></span></div>
+          <div id="options" class="options" role="group" aria-labelledby="category-title"></div>
+          <div id="color-section" class="color-section"><div class="control-heading"><div><p class="overline">ADD SOME COLOR</p><h3 id="color-title">Choose a color</h3></div><span class="color-hint">Pick your favorite</span></div><div id="colors" class="colors" role="group" aria-labelledby="color-title"></div></div>
+          <div id="adjust-section" class="adjust-section" hidden>
+            <div class="control-heading"><div><p class="overline">FINE TUNE</p><h3>Adjust this part</h3></div><button type="button" class="text-button" id="reset-part">Reset part</button></div>
+            <div id="adjustments" class="adjustments"></div>
+          </div>
+          <div class="editor-footer">
+            <button type="button" class="text-button" id="random-items"><span aria-hidden="true">↝</span> Shuffle look</button>
+            <button type="button" class="text-button" id="random-all"><span aria-hidden="true">✧</span> Shuffle all</button>
+            <button type="button" class="text-button reset-all" id="reset-all">Reset all</button>
+          </div>
+        </div>
+        <button type="button" class="saves-link" id="saves-open"><span><span aria-hidden="true">♡</span> Your saved cats</span><span>VIEW SAVES →</span></button>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">MADE FOR THE JOY OF MAKING <span aria-hidden="true">✳</span> NO ADS, JUST CATS</footer>
+
+  <dialog id="saves-dialog" aria-labelledby="saves-title">
+    <div class="dialog-heading"><div><p class="overline">KEEP THE MAGIC</p><h2 id="saves-title">Your saved cats</h2></div><button type="button" class="icon-button" id="saves-close" aria-label="Close saved cats">×</button></div>
+    <p class="dialog-copy">Saved only in this browser on this device.</p>
+    <p id="legacy-notice" class="dialog-copy" hidden>Earlier human character saves are still in this browser, but aren't shown in this cat maker.</p>
+    <p id="dialog-notice" class="dialog-notice" role="status" aria-live="polite" hidden></p>
+    <form id="save-form"><label for="save-name">Cat's name</label><div class="save-row"><input id="save-name" name="name" maxlength="60" placeholder="Give them a name" required><button class="button button-dark" type="submit">Save current</button></div></form>
+    <div id="save-list" class="save-list"></div>
+  </dialog>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
