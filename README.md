@@ -18,7 +18,7 @@ Browser saves are scoped to the site's origin: saves on a GitHub Pages domain, a
 
 ## Make a cat
 
-Scroll through the categories and choose an item and color. Mix fur, ears, markings, hair, expressions, eyewear, horns, hats, headbands, earmuffs, paws, held items, wings, tails, effects, companions, and more. Use **Other ear** and **Other eye** to choose different styles on each side, and **Two-tone** under **Eye colors** for a different right-eye color; iris colors show with open-eye styles. Optional parts have a **None** choice and can be combined across categories.
+Scroll through the categories and choose an item and color. Each color picker includes the same expanded palette alongside its original colors. Mix fur, ears, markings, hair, expressions, eyewear, horns, hats, headbands, earmuffs, paws, held items, wings, tails, effects, companions, and more. Use **Other ear** and **Other eye** to choose different styles on each side, and **Two-tone** under **Eye colors** for a different right-eye color; iris colors show with open-eye styles. Optional parts have a **None** choice and can be combined across categories.
 
 For adjustable parts, use the sliders to change position, size, or rotation; **Reset part** resets just those adjustments. **Shuffle look** changes items and colors while keeping adjustments; **Shuffle all** also randomizes adjustments. **Reset all** restores the starting cat.
 

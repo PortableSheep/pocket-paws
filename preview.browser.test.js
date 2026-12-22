@@ -47,6 +47,31 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
       frame.src = "/index.html";
       document.body.append(frame);
       await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      const shared = win.Avatar.palettes.fur;
+      for (const [index, category] of win.Avatar.categories.entries()) {
+        doc.querySelectorAll(".category")[index].click();
+        if (category.noColor) {
+          check(doc.querySelector("#color-section").hidden, category.id + ": unexpected color picker");
+          continue;
+        }
+        if (category.options[0] === "None" || category.id === "eyeRight") {
+          doc.querySelectorAll(".option")[1].click();
+        }
+        check(!doc.querySelector("#color-section").hidden, category.id + ": color picker hidden");
+        const colors = doc.querySelectorAll("#colors .color");
+        check(colors.length >= shared.length, category.id + ": missing expanded colors");
+        for (const [i, color] of shared.entries()) {
+          const sample = doc.createElement("span");
+          sample.style.backgroundColor = color;
+          check(colors[i].style.backgroundColor === sample.style.backgroundColor,
+            category.id + ": incorrect shared color " + i);
+        }
+        colors[9].click();
+        const current = JSON.parse(win.localStorage.getItem("pocket-paws-v1"));
+        check(current.draft[category.id].color === shared[9], category.id + ": color was not selected");
+      }
       const previous = frame.contentWindow.Avatar.defaultState();
       previous.ears.option = 4;
       delete previous.otherEar;
@@ -55,9 +80,9 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
       }));
       frame.contentWindow.location.reload();
       await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
-      const doc = frame.contentDocument;
-      [...doc.querySelectorAll(".category")].find((button) => button.textContent.includes("Other ear")).click();
-      [...doc.querySelectorAll(".option")].find((button) => button.getAttribute("aria-label") === "Round").click();
+      const reloaded = frame.contentDocument;
+      [...reloaded.querySelectorAll(".category")].find((button) => button.textContent.includes("Other ear")).click();
+      [...reloaded.querySelectorAll(".option")].find((button) => button.getAttribute("aria-label") === "Round").click();
       const saved = JSON.parse(frame.contentWindow.localStorage.getItem("pocket-paws-v1"));
       check(saved.version === 3 && saved.draft.ears.option === 4 && saved.draft.otherEar.option === 2,
         "previous draft did not migrate correctly");

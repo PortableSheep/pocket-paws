@@ -1,8 +1,9 @@
 (function (root) {
   "use strict";
 
-  const palettes = {
-    fur: ["#f3c995", "#f7e9d7", "#d9c7b9", "#a9a7b3", "#9d725d", "#625964", "#e4b7c1", "#b9d1c5", "#fff8ed", "#35333d", "#c7774d", "#e6a1a8", "#c8b1df", "#a6cfe0", "#a9d8b2", "#f4d57d"],
+  const sharedPalette = ["#f3c995", "#f7e9d7", "#d9c7b9", "#a9a7b3", "#9d725d", "#625964", "#e4b7c1", "#b9d1c5", "#fff8ed", "#35333d", "#c7774d", "#e6a1a8", "#c8b1df", "#a6cfe0", "#a9d8b2", "#f4d57d"];
+  const originalPalettes = {
+    fur: sharedPalette,
     ears: ["#d9989d", "#d5a77f", "#b792ab", "#a6c3b4", "#e8c1be", "#8d7584"],
     markings: ["#d88d66", "#f8f2e7", "#a87560", "#776c7d", "#e4a4b1", "#c5a77f"],
     hair: ["#77545a", "#ba7e69", "#e9c88f", "#594e69", "#c795b2", "#a5bdab", "#efe8df"],
@@ -16,12 +17,18 @@
     wings: ["#f6eadb", "#c8bfdc", "#b6d6cf", "#e9b5c3", "#8d869c"],
     background: ["#e3e7d6", "#f2ddd6", "#e1dded", "#d6e8e7", "#f1e4c9", "#dcdfe6"]
   };
-  Object.assign(palettes, {
-    earDetail: palettes.accessory, otherEar: palettes.ears, otherEye: palettes.eyes, brows: palettes.hair,
-    cheeks: palettes.mouth, facewear: palettes.accessory, horns: palettes.hat,
-    aura: palettes.accessory, held: palettes.accessory, tail: palettes.markings,
-    companion: palettes.accessory
-  });
+  const defaultColors = Object.fromEntries(Object.entries(originalPalettes).map(([id, colors]) => [id, colors[0]]));
+  const palettes = Object.fromEntries(Object.entries(originalPalettes)
+    .map(([id, colors]) => [id, [...new Set([...sharedPalette, ...colors])]]));
+  const paletteAliases = {
+    earDetail: "accessory", otherEar: "ears", otherEye: "eyes", brows: "hair",
+    cheeks: "mouth", facewear: "accessory", horns: "hat",
+    aura: "accessory", held: "accessory", tail: "markings", companion: "accessory"
+  };
+  for (const [id, source] of Object.entries(paletteAliases)) {
+    palettes[id] = palettes[source];
+    defaultColors[id] = defaultColors[source];
+  }
   const categories = [
     { id: "fur", label: "Fur", icon: "◡", options: ["Classic", "Fluffy", "Round", "Tufted"], adjustable: false },
     { id: "ears", label: "Ears", icon: "⋀", options: ["Pointed", "Round", "Folded", "Tufted", "Tall", "Wide", "Floppy", "Short", "Curved", "Long tufts", "Soft tips"], adjustable: true },
@@ -53,7 +60,7 @@
 
   function defaultState() {
     return Object.fromEntries(categories.map((category) => [category.id, {
-      option: 0, color: palettes[category.id][0], transform: transformDefaults()
+      option: 0, color: defaultColors[category.id], transform: transformDefaults()
     }]));
   }
 

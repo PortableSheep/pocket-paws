@@ -12,6 +12,43 @@ test("validates and copies complete character data", () => {
   assert.throws(() => Avatar.validateState({ ...state, hair: { ...state.hair, transform: { ...state.hair.transform, x: 31 } } }));
 });
 
+test("every color picker accepts the same expanded colors", () => {
+  const shared = Avatar.palettes.fur;
+  for (const category of Avatar.categories.filter((part) => !part.noColor)) {
+    assert.deepEqual(Avatar.palettes[category.id].slice(0, shared.length), shared, category.id);
+    const state = Avatar.defaultState();
+    state[category.id].color = shared[9];
+    if (category.options[0] === "None" || category.id === "eyeRight") state[category.id].option = 1;
+    assert.doesNotThrow(() => Avatar.validateState(state), category.id);
+    assert.ok(Avatar.render(state).includes(shared[9]), category.id);
+  }
+});
+
+test("previous part colors and defaults remain valid", () => {
+  const previous = {
+    ears: ["#d9989d", "#d5a77f", "#b792ab", "#a6c3b4", "#e8c1be", "#8d7584"],
+    markings: ["#d88d66", "#f8f2e7", "#a87560", "#776c7d", "#e4a4b1", "#c5a77f"],
+    hair: ["#77545a", "#ba7e69", "#e9c88f", "#594e69", "#c795b2", "#a5bdab", "#efe8df"],
+    eyes: ["#7d9d90", "#7896b3", "#b7889b", "#bb955e", "#8d7ba3", "#70595e"],
+    eyeRight: ["#7d9d90", "#7896b3", "#b7889b", "#bb955e", "#8d7ba3", "#70595e"],
+    mouth: ["#a2686c", "#c47e86", "#71545c", "#d79992", "#98617f"],
+    outfit: ["#ae7480", "#87a797", "#d6ac72", "#8d8ca9", "#6f8797", "#efe8df"],
+    accessory: ["#e6b968", "#d8959b", "#8a9eae", "#a28dae", "#8ba994", "#faf1df"],
+    hat: ["#775f71", "#bd8290", "#8ca399", "#d6ac72", "#8a9bad", "#f0e2d4"],
+    paws: ["#d9989d", "#d28f78", "#b7899f", "#a78984", "#e4bcc0"],
+    wings: ["#f6eadb", "#c8bfdc", "#b6d6cf", "#e9b5c3", "#8d869c"],
+    background: ["#e3e7d6", "#f2ddd6", "#e1dded", "#d6e8e7", "#f1e4c9", "#dcdfe6"]
+  };
+  for (const [id, colors] of Object.entries(previous)) {
+    assert.equal(Avatar.defaultState()[id].color, colors[0], id);
+    for (const color of colors) {
+      const state = Avatar.defaultState();
+      state[id].color = color;
+      assert.equal(Avatar.validateState(state)[id].color, color, `${id}: ${color}`);
+    }
+  }
+});
+
 test("shuffle look preserves adjustments and changes items and colors", () => {
   const state = Avatar.defaultState();
   state.hair.transform = { x: 9, y: -7, scale: 110, rotation: 5 };
