@@ -25,7 +25,7 @@ function setup(id, origin = "https://portablesheep.github.io", pathname = "/pock
   return { ...context, scripts, warnings };
 }
 
-test("analytics is disabled by default and outside the production page", () => {
+test("analytics is disabled without an ID and outside the production page", () => {
   for (const [id, origin, path] of [
     ["", undefined, undefined],
     ["pa-example", "http://localhost:8000", "/pocket-paws/"],
@@ -39,6 +39,16 @@ test("analytics is disabled by default and outside the production page", () => {
   const invalid = setup("pa-example.js?tracking");
   assert.equal(invalid.scripts.length, 0);
   assert.equal(invalid.warnings.length, 1);
+});
+
+test("configured site ID loads only the intended production script", () => {
+  const html = readFileSync(require.resolve("./index.html"), "utf8");
+  const matches = [...html.matchAll(/<meta name="plausible-script-id" content="([^"]*)">/g)];
+  assert.equal(matches.length, 1);
+  const id = matches[0][1];
+  assert.equal(id, "pa-uQqzE8H3C5YAph6Fsd0yv");
+  assert.equal(setup(id).scripts[0].src, `https://plausible.io/js/${id}.js`);
+  assert.equal(setup(id, "http://localhost:8000").scripts.length, 0);
 });
 
 test("enabled analytics queues only named events and redacts request payloads", () => {

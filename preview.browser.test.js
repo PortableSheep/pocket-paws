@@ -149,7 +149,6 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
       </script>`;
       response.writeHead(200, { "Content-Type": "text/html" });
       response.end(html
-        .replace('name="plausible-script-id" content=""', 'name="plausible-script-id" content="pa-test"')
         .replace('<script src="app.js" defer></script>', instrumentation + '<script src="app.js" defer></script>'));
     } else if (assets[path]) {
       response.writeHead(200, { "Content-Type": assets[path][1] });
