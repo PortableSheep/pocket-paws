@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "dist");
-const assets = ["index.html", "styles.css", "avatar.js", "app.js"];
+const assets = ["index.html", "privacy.html", "styles.css", "analytics.js", "avatar.js", "app.js"];
 
 mkdirSync(output, { recursive: true });
 if (!lstatSync(output).isDirectory()) throw new Error("dist must be a real directory, not a symlink");

@@ -9,7 +9,7 @@ test("static build copies only public assets and refuses unexpected output", (t)
   const root = mkdtempSync(join(tmpdir(), "pocket-paws-build-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "scripts"));
-  const assets = ["index.html", "styles.css", "avatar.js", "app.js"];
+  const assets = ["index.html", "privacy.html", "styles.css", "analytics.js", "avatar.js", "app.js"];
   for (const asset of assets) copyFileSync(join(__dirname, asset), join(root, asset));
   copyFileSync(join(__dirname, "scripts", "build.mjs"), join(root, "scripts", "build.mjs"));
 

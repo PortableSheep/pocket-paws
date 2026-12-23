@@ -10,6 +10,15 @@
   let selected = "fur";
   let storageAvailable = true;
 
+  function track(event) {
+    if (!window.PocketPawsAnalytics) return;
+    try {
+      window.PocketPawsAnalytics.track(event);
+    } catch (error) {
+      console.warn("Could not record analytics event:", error);
+    }
+  }
+
   function notify(message, persistent = false) {
     clearTimeout(noticeTimer);
     const notice = $("#saves-dialog").open ? $("#dialog-notice") : $("#notice");
@@ -280,6 +289,7 @@
       link.download = "pocket-paws.png";
       document.body.append(link);
       link.click();
+      track("download_png");
       link.remove();
       setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
       notify("Your character is ready to download.");
@@ -295,6 +305,7 @@
       const file = new File([png], "pocket-paws.png", { type: "image/png" });
       if (!navigator.canShare({ files: [file] })) throw new Error("Sharing images is unavailable");
       await navigator.share({ files: [file], title: "My Pocket Paws cat" });
+      track("share_cat");
     } catch (error) {
       if (error.name === "AbortError") return;
       console.error("Could not share character:", error);
@@ -317,6 +328,7 @@
     state = randomize(state, true);
     changed();
     renderEditor();
+    track("shuffle_all");
   });
   $("#reset-all").addEventListener("click", () => {
     if (!confirm("Reset your current character? Saved characters won't be affected.")) return;
@@ -344,6 +356,7 @@
     const next = [...saved, entry];
     if (persist(next)) {
       saved = next;
+      track("save_cat");
       input.value = "";
       renderSaves();
       notify(`Saved ${name} in this browser.`);

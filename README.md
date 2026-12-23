@@ -1,6 +1,6 @@
 # Pocket Paws
 
-An original, ad-free cat character maker. It runs entirely in your browser: no account, uploads, or external services.
+An original, ad-free cat character maker. Cat creation and storage run in your browser; no account or image uploads are needed. Optional analytics are disabled by default.
 
 ## Run locally
 
@@ -15,6 +15,17 @@ The site is static and needs no package installation or server-side code. With N
 - **Other static hosts:** Run the build and upload the contents of `dist/` to the host's public directory. Relative asset paths work at a domain root or a project subdirectory.
 
 Browser saves are scoped to the site's origin: saves on a GitHub Pages domain, a Vercel domain, and localhost are separate. Native image sharing depends on browser support and a secure context such as HTTPS.
+
+## Optional Plausible analytics
+
+Analytics are **off** until configured; local previews never contact Plausible. To enable them:
+
+1. Create a Plausible account and add `portablesheep.github.io` as the site domain (hostname only, not `/pocket-paws/`). In **Site settings → General → Tracking → Site installation**, find the site-specific script URL, such as `https://plausible.io/js/pa-EXAMPLE.js`. Copy only the actual `pa-...` identifier, without `.js`.
+2. Set that identifier in the `plausible-script-id` meta tag in `index.html`, then build and deploy. This public identifier is not an API key or secret. The integration loads only on `https://portablesheep.github.io/pocket-paws/` or its `index.html`, so other paths and hosts are excluded. If the site moves, update the origin/path guard in `analytics.js` and the Plausible site settings.
+3. In Plausible's **Goals** settings, add custom event goals named `save_cat`, `download_png`, `share_cat`, and `shuffle_all`. These count successful local saves, initiated PNG downloads, completed browser share calls (not guaranteed delivery), and shuffle-all actions. Custom events count toward Plausible's usage limits.
+4. Verify the deployed installation using Plausible's site installation checker and dashboard. Data collection is not active merely because this code is present. To disable it, empty the meta tag and redeploy.
+
+The app sends only the event names without custom properties. It replaces the page URL with the fixed site URL, removes query strings and reduces referrers to their origin. Plausible may receive standard request metadata including IP address and user-agent; its [data policy](https://plausible.io/data-policy) describes its handling. Plausible's site settings can enable other measurements, but the integration filters out events other than pageviews and the four named events. Review the [privacy notice](privacy.html), Plausible's policies, and applicable consent/disclosure requirements before enabling analytics.
 
 ## Make a cat
 

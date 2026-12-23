@@ -89,6 +89,33 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
       check(saved.saves.length === 1 && saved.saves[0].name === "Saved cat" && saved.saves[0].state.ears.option === 4,
         "previous saved cat did not migrate correctly");
       frame.remove();
+
+      const tracked = document.createElement("iframe");
+      tracked.src = "/instrumented";
+      document.body.append(tracked);
+      await new Promise((resolve) => tracked.addEventListener("load", resolve, { once: true }));
+      const app = tracked.contentDocument, appWindow = tracked.contentWindow;
+      check(!app.querySelector('script[src^="https://plausible.io/"]'),
+        "configured analytics loaded on localhost");
+      app.querySelector("#random-all").click();
+      app.querySelector("#save-open").click();
+      app.querySelector("#save-name").value = "A private cat name";
+      app.querySelector("#save-form").requestSubmit();
+      app.querySelector("#saves-close").click();
+      app.querySelector("#download").click();
+      app.querySelector("#share").click();
+      for (let i = 0; i < 100 && appWindow.events.length < 4; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      check(JSON.stringify([...appWindow.events].sort()) === JSON.stringify(
+        ["download_png", "save_cat", "share_cat", "shuffle_all"]), "unexpected action events");
+      check(appWindow.eventArgumentCounts.every((count) => count === 1), "event sent extra properties");
+      appWindow.failShare = true;
+      app.querySelector("#share").click();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      check(appWindow.events.filter((event) => event === "share_cat").length === 1,
+        "cancelled share was counted");
+      tracked.remove();
     }
     run().then(() => { document.body.dataset.result = "pass"; },
       (error) => { document.body.dataset.result = "fail"; document.body.textContent = error.stack; });
@@ -96,6 +123,7 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
   const assets = {
     "/index.html": ["index.html", "text/html"],
     "/styles.css": ["styles.css", "text/css"],
+    "/analytics.js": ["analytics.js", "text/javascript"],
     "/avatar.js": ["avatar.js", "text/javascript"],
     "/app.js": ["app.js", "text/javascript"]
   };
@@ -104,6 +132,25 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
     if (path === "/probe") {
       response.writeHead(200, { "Content-Type": "text/html" });
       response.end(harness);
+    } else if (path === "/instrumented") {
+      const html = readFileSync(join(__dirname, "index.html"), "utf8");
+      const instrumentation = `<script>
+        window.events = [];
+        window.eventArgumentCounts = [];
+        window.PocketPawsAnalytics = { track(...args) {
+          window.events.push(args[0]);
+          window.eventArgumentCounts.push(args.length);
+        } };
+        Object.defineProperty(navigator, "canShare", { value: () => true });
+        Object.defineProperty(navigator, "share", { value: async () => {
+          if (window.failShare) throw new DOMException("Cancelled", "AbortError");
+        } });
+        HTMLAnchorElement.prototype.click = function () {};
+      </script>`;
+      response.writeHead(200, { "Content-Type": "text/html" });
+      response.end(html
+        .replace('name="plausible-script-id" content=""', 'name="plausible-script-id" content="pa-test"')
+        .replace('<script src="app.js" defer></script>', instrumentation + '<script src="app.js" defer></script>'));
     } else if (assets[path]) {
       response.writeHead(200, { "Content-Type": assets[path][1] });
       response.end(readFileSync(join(__dirname, assets[path][0])));
