@@ -1,6 +1,6 @@
 # Pocket Paws
 
-An original, ad-free cat character maker. Cat creation and storage run in your browser; no account or image uploads are needed. The hosted site uses Plausible for privacy-conscious analytics.
+An original, ad-free cat character maker. Cat creation and storage run in your browser; no account or image uploads are needed.
 
 ## Run locally
 
@@ -11,21 +11,20 @@ From this directory, run `python3 -m http.server 8000`, then open <http://localh
 The site is static and needs no package installation or server-side code. With Node.js 18 or newer, run `node scripts/build.mjs` to copy the public site files into `dist/`. The build refuses to overwrite unexpected files in that directory; move them elsewhere before retrying. To preview the build, run `python3 -m http.server 8000 --directory dist` and visit <http://localhost:8000/>.
 
 - **GitHub Pages:** In the repository's **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. After these files are committed, a push to `main` runs the included workflow, or you can run it manually from the Actions tab. The workflow tests, builds, and publishes `dist/`. GitHub Pages availability depends on the repository's visibility and plan.
-- **Vercel:** Import the repository in Vercel with the repository root as the project root. The included `vercel.json` selects the Other framework preset, runs `node scripts/build.mjs`, and serves `dist/`. Deploy through Vercel's normal Git integration; no environment variables or secrets are needed.
+- **Vercel:** Sign in to Vercel, import `PortableSheep/pocket-paws`, and select the repository root. The first deployment of a new Vercel project is always a production deployment; it does not change GitHub Pages. Subsequent deployments of non-production branches can be previews. The included `vercel.json` selects the Other framework preset, runs `node scripts/build.mjs`, and serves `dist/`. Enable Web Analytics in the project dashboard and deploy again. Keep **Enable access to System Environment Variables** enabled so builds can detect their Vercel hosts. No secrets are needed.
 - **Other static hosts:** Run the build and upload the contents of `dist/` to the host's public directory. Relative asset paths work at a domain root or a project subdirectory.
 
 Browser saves are scoped to the site's origin: saves on a GitHub Pages domain, a Vercel domain, and localhost are separate. Native image sharing depends on browser support and a secure context such as HTTPS.
 
-## Plausible analytics
+## Vercel Web Analytics
 
-The hosted site is configured with a Plausible script ID; local previews never contact Plausible. To set up or change the configuration:
+After enabling Web Analytics and redeploying, check the deployed browser's network requests and Vercel dashboard to confirm pageviews arrive; select the Preview environment in the dashboard when checking a preview. The integration is enabled only for Vercel production and preview builds, on their generated deployment hostname and their selected production or branch hostname. GitHub Pages builds and localhost do not load analytics. Additional custom-domain aliases are not automatically included. The build warns and leaves analytics disabled if Vercel's host variables are unavailable. To disable it, disable Web Analytics in Vercel.
 
-1. Create a Plausible account and add `portablesheep.github.io` as the site domain (hostname only, not `/pocket-paws/`). In **Site settings → General → Tracking → Site installation**, find the site-specific script URL, such as `https://plausible.io/js/pa-EXAMPLE.js`. Copy only the actual `pa-...` identifier, without `.js`.
-2. Set that identifier in the `plausible-script-id` meta tag in `index.html`, then build and deploy. This public identifier is not an API key or secret. The integration loads only on `https://portablesheep.github.io/pocket-paws/` or its `index.html`, so other paths and hosts are excluded. If the site moves, update the origin/path guard in `analytics.js` and the Plausible site settings.
-3. In Plausible's **Goals** settings, add custom event goals named `save_cat`, `download_png`, `share_cat`, and `shuffle_all`. These count successful local saves, initiated PNG downloads, completed browser share calls (not guaranteed delivery), and shuffle-all actions. Custom events count toward Plausible's usage limits.
-4. Verify the deployed installation using Plausible's site installation checker and dashboard. A configured script alone does not confirm that data is being received. To disable analytics, empty the meta tag and redeploy.
+The app records pageviews only, not saves, downloads, shares, shuffles, or other custom events. It normalizes analytics page URLs to the site origin so paths, query strings, and fragments are not sent as the URL. Vercel may also receive referrers and request metadata; see [Vercel's privacy documentation](https://vercel.com/docs/analytics/privacy-policy). Review the [privacy notice](privacy.html) and applicable consent requirements before enabling analytics.
 
-The app sends only the event names without custom properties. It replaces the page URL with the fixed site URL, removes query strings and reduces referrers to their origin. Plausible may receive standard request metadata including IP address and user-agent; its [data policy](https://plausible.io/data-policy) describes its handling. Plausible's site settings can enable other measurements, but the integration filters out events other than pageviews and the four named events. Review the [privacy notice](privacy.html), Plausible's policies, and applicable consent/disclosure requirements before enabling analytics.
+Vercel's [analytics pricing](https://vercel.com/docs/analytics/limits-and-pricing) lists Hobby at 50,000 events per month and a one-month reporting window; collection pauses after a grace period if the limit is exceeded.
+
+Keep the existing GitHub Pages site online until the Vercel deployment and analytics are verified. The currently deployed Pages version may still use the previously configured Plausible integration; this source removes it for subsequent builds. Browser saves do not transfer between origins.
 
 ## Make a cat
 

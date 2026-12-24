@@ -14,7 +14,13 @@ test("static build copies only public assets and refuses unexpected output", (t)
   copyFileSync(join(__dirname, "scripts", "build.mjs"), join(root, "scripts", "build.mjs"));
 
   const build = join(root, "scripts", "build.mjs");
-  execFileSync(process.execPath, [build], { cwd: join(root, "scripts") });
+  const env = { ...process.env };
+  delete env.VERCEL;
+  delete env.VERCEL_ENV;
+  delete env.VERCEL_URL;
+  delete env.VERCEL_BRANCH_URL;
+  delete env.VERCEL_PROJECT_PRODUCTION_URL;
+  execFileSync(process.execPath, [build], { cwd: join(root, "scripts"), env });
   assert.deepEqual(readdirSync(join(root, "dist")).sort(), [...assets].sort());
   for (const asset of assets) {
     assert.deepEqual(readFileSync(join(root, "dist", asset)), readFileSync(join(root, asset)));
@@ -28,7 +34,23 @@ test("static build copies only public assets and refuses unexpected output", (t)
     assert.equal(url.origin, base.origin);
     assert.ok(url.pathname.startsWith(base.pathname), `${ref} escapes the project path`);
   }
-  execFileSync(process.execPath, [build]);
+  const vercelEnv = { ...env, VERCEL: "1", VERCEL_ENV: "production",
+    VERCEL_URL: "generated.vercel.app", VERCEL_PROJECT_PRODUCTION_URL: "cats.example.com" };
+  execFileSync(process.execPath, [build], { env: vercelEnv });
+  assert.match(readFileSync(join(root, "dist", "index.html"), "utf8"),
+    /name="vercel-analytics-hosts" content="generated\.vercel\.app,cats\.example\.com"/);
+  execFileSync(process.execPath, [build], { env: { ...vercelEnv, VERCEL_ENV: "preview",
+    VERCEL_BRANCH_URL: "branch.vercel.app" } });
+  assert.match(readFileSync(join(root, "dist", "index.html"), "utf8"),
+    /name="vercel-analytics-hosts" content="generated\.vercel\.app,branch\.vercel\.app"/);
+  execFileSync(process.execPath, [build], { env: { ...vercelEnv, VERCEL_ENV: "development" } });
+  assert.match(readFileSync(join(root, "dist", "index.html"), "utf8"),
+    /name="vercel-analytics-hosts" content=""/);
+  execFileSync(process.execPath, [build], { env: { ...vercelEnv,
+    VERCEL_URL: "127.0.0.1", VERCEL_PROJECT_PRODUCTION_URL: "PORTABLESHEEP.GITHUB.IO" } });
+  assert.match(readFileSync(join(root, "dist", "index.html"), "utf8"),
+    /name="vercel-analytics-hosts" content=""/);
+  execFileSync(process.execPath, [build], { env });
   writeFileSync(join(root, "dist", "unexpected.txt"), "keep me");
   const result = spawnSync(process.execPath, [build], { encoding: "utf8" });
   assert.notEqual(result.status, 0);

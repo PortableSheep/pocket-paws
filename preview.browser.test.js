@@ -95,8 +95,8 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
       document.body.append(tracked);
       await new Promise((resolve) => tracked.addEventListener("load", resolve, { once: true }));
       const app = tracked.contentDocument, appWindow = tracked.contentWindow;
-      check(!app.querySelector('script[src^="https://plausible.io/"]'),
-        "configured analytics loaded on localhost");
+      check(!app.querySelector('script[src="/_vercel/insights/script.js"]'),
+        "Vercel analytics loaded on localhost");
       app.querySelector("#random-all").click();
       app.querySelector("#save-open").click();
       app.querySelector("#save-name").value = "A private cat name";
@@ -104,18 +104,41 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
       app.querySelector("#saves-close").click();
       app.querySelector("#download").click();
       app.querySelector("#share").click();
-      for (let i = 0; i < 100 && appWindow.events.length < 4; i++) {
+      for (let i = 0; i < 100 && (appWindow.downloadCalls < 1 || appWindow.shareCalls < 1); i++) {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      check(JSON.stringify([...appWindow.events].sort()) === JSON.stringify(
-        ["download_png", "save_cat", "share_cat", "shuffle_all"]), "unexpected action events");
-      check(appWindow.eventArgumentCounts.every((count) => count === 1), "event sent extra properties");
+      check(appWindow.downloadCalls === 1 && appWindow.shareCalls === 1,
+        "download or share did not complete");
+      check(JSON.parse(appWindow.localStorage.getItem("pocket-paws-v1")).saves
+        .some((savedCat) => savedCat.name === "A private cat name"), "cat was not saved");
+      check(appWindow.events.length === 0, "an action emitted an analytics event");
       appWindow.failShare = true;
       app.querySelector("#share").click();
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      check(appWindow.events.filter((event) => event === "share_cat").length === 1,
-        "cancelled share was counted");
+      for (let i = 0; i < 100 && appWindow.shareCalls < 2; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      check(appWindow.shareCalls === 2 && appWindow.events.length === 0,
+        "cancelled share did not run or emitted an analytics event");
       tracked.remove();
+
+      const analyticsSource = await fetch("/analytics.js").then((response) => response.text());
+      const mockWindow = {}, scripts = [];
+      const mockDocument = {
+        querySelector: () => ({ content: "cats.vercel.app" }),
+        createElement: () => ({ addEventListener() {} }),
+        head: { append: (script) => scripts.push(script) }
+      };
+      new Function("window", "document", "location", analyticsSource)(
+        mockWindow, mockDocument, { protocol: "https:", hostname: "cats.vercel.app" });
+      check(scripts.length === 1 && scripts[0].src === "/_vercel/insights/script.js",
+        "Vercel production analytics script was not loaded");
+      const filter = mockWindow.vaq[0][1];
+      check(filter({ type: "pageview", url: "https://cats.vercel.app/?private=cat" }).url ===
+        "https://cats.vercel.app/", "analytics URL was not redacted");
+      check(filter({ type: "event", url: "https://cats.vercel.app/" }) === null,
+        "custom analytics events were not blocked");
+      check(mockWindow.vaq.length === 1 && !mockWindow.PocketPawsAnalytics,
+        "custom analytics hooks were installed");
     }
     run().then(() => { document.body.dataset.result = "pass"; },
       (error) => { document.body.dataset.result = "fail"; document.body.textContent = error.stack; });
@@ -136,16 +159,17 @@ test("preview and adjustment stay usable while scrolling", { skip: !chrome, time
       const html = readFileSync(join(__dirname, "index.html"), "utf8");
       const instrumentation = `<script>
         window.events = [];
-        window.eventArgumentCounts = [];
+        window.downloadCalls = 0;
+        window.shareCalls = 0;
         window.PocketPawsAnalytics = { track(...args) {
           window.events.push(args[0]);
-          window.eventArgumentCounts.push(args.length);
         } };
         Object.defineProperty(navigator, "canShare", { value: () => true });
         Object.defineProperty(navigator, "share", { value: async () => {
+          window.shareCalls++;
           if (window.failShare) throw new DOMException("Cancelled", "AbortError");
         } });
-        HTMLAnchorElement.prototype.click = function () {};
+        HTMLAnchorElement.prototype.click = function () { window.downloadCalls++; };
       </script>`;
       response.writeHead(200, { "Content-Type": "text/html" });
       response.end(html
